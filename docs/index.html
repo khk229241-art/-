@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vellum Archive — 프라이빗 사진 · 동영상 갤러리</title>
+    <meta
+      name="description"
+      content="비밀번호 인증 후 허용된 사용자만 사진과 동영상을 열람할 수 있는 프라이빗 GitHub Pages 갤러리입니다."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fafaf9;
+        --surface: #ffffff;
+        --ink: #111111;
+        --muted: #6b7280;
+        --border: #e4e4e7;
+        --accent: #1d4ed8;
+        --accent-hover: #1e40af;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Plus Jakarta Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: 'Outfit', 'Plus Jakarta Sans', 'Apple SD Gothic Neo', sans-serif;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(250, 250, 249, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .brand {
+        font-family: 'Outfit', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 16px;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
+        white-space: nowrap;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: #f4f4f5;
+      }
+
+      .lock-wrap {
+        min-height: calc(100vh - 65px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 24px;
+      }
+
+      .lock-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 36px;
+      }
+
+      .lock-kicker {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+
+      .lock-title {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 10px;
+      }
+
+      .lock-desc {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #52525b;
+        margin: 0 0 24px;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #3f3f46;
+        margin-bottom: 6px;
+      }
+
+      .input {
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 14px;
+        background: #fafaf9;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--ink);
+        outline: none;
+      }
+
+      .input:focus {
+        background: #ffffff;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      }
+
+      .error-box {
+        margin-top: 12px;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: #b91c1c;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+      }
+
+      .gallery-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 32px;
+      }
+
+      .tabs {
+        display: inline-flex;
+        gap: 4px;
+        padding: 4px;
+        background: #f4f4f5;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .tab {
+        border: 0;
+        background: transparent;
+        color: #52525b;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+
+      .tab.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 28px;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .thumb {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #f4f4f5;
+        cursor: pointer;
+      }
+
+      .thumb img,
+      .thumb video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .card-title {
+        margin: 12px 0 4px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .card-meta {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(10, 10, 11, 0.94);
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .lightbox-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .lightbox-stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .lightbox-stage img,
+      .lightbox-stage video {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 12px;
+      }
+
+      .empty-state {
+        padding: 56px 24px;
+        text-align: center;
+        border: 1px dashed #d4d4d8;
+        border-radius: 16px;
+        background: #ffffff;
+        color: #52525b;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <a href="#top" class="brand">Vellum Archive</a>
+        <button id="lockBtn" type="button" class="btn btn-secondary hidden">
+          다시 잠그기
+        </button>
+      </div>
+    </header>
+
+    <main id="lockScreen" class="lock-wrap">
+      <div class="lock-card">
+        <p class="lock-kicker">GitHub Pages 프라이빗 갤러리</p>
+        <h1 id="galleryTitle" class="lock-title">접근 권한 확인</h1>
+        <p id="gallerySubtitle" class="lock-desc">
+          이 갤러리의 사진과 동영상은 허용된 사용자만 열람할 수 있습니다. 비밀번호 또는 초대 코드를 입력해 주세요.
+        </p>
+
+        <form id="authForm">
+          <label for="passInput" class="field-label">비밀번호 · 초대 코드</label>
+          <input
+            id="passInput"
+            type="password"
+            class="input"
+            placeholder="비밀번호 입력"
+            required
+          />
+          <div id="authError" class="error-box hidden"></div>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width: 100%; height: 44px; margin-top: 16px"
+          >
+            갤러리 열기
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <section id="galleryView" class="container hidden">
+      <div class="gallery-head">
+        <div>
+          <p class="lock-kicker">인증된 프라이빗 컬렉션</p>
+          <h1 id="unlockedTitle" class="lock-title" style="margin-bottom: 6px">
+            사진 · 동영상 아카이브
+          </h1>
+          <p id="unlockedSubtitle" class="lock-desc" style="margin-bottom: 0"></p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-filter="all">전체</button>
+          <button type="button" class="tab" data-filter="image">사진</button>
+          <button type="button" class="tab" data-filter="video">동영상</button>
+        </div>
+      </div>
+
+      <div id="mediaGrid" class="grid"></div>
+      <div id="emptyState" class="empty-state hidden">
+        표시할 사진이나 동영상이 없습니다. 저장소에 미디어 파일 또는 vault.json을 추가해 주세요.
+      </div>
+    </section>
+
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+      <div class="lightbox-top">
+        <div>
+          <strong id="lbTitle"></strong>
+          <div id="lbMeta" style="font-size: 12px; color: #a1a1aa; margin-top: 2px"></div>
+        </div>
+        <button id="lbClose" type="button" class="btn btn-secondary">닫기</button>
+      </div>
+      <div id="lbStage" class="lightbox-stage"></div>
+    </div>
+
+    <script>
+      (function () {
+        const PBKDF2_ITERATIONS = 150000;
+        const lockScreen = document.getElementById('lockScreen');
+        const galleryView = document.getElementById('galleryView');
+        const lockBtn = document.getElementById('lockBtn');
+        const authForm = document.getElementById('authForm');
+        const passInput = document.getElementById('passInput');
+        const authError = document.getElementById('authError');
+        const mediaGrid = document.getElementById('mediaGrid');
+        const emptyState = document.getElementById('emptyState');
+        const lightbox = document.getElementById('lightbox');
+        const lbTitle = document.getElementById('lbTitle');
+        const lbMeta = document.getElementById('lbMeta');
+        const lbStage = document.getElementById('lbStage');
+        const lbClose = document.getElementById('lbClose');
+
+        let galleryConfig = null;
+        let vaultBundle = null;
+        let currentItems = [];
+        let currentFilter = 'all';
+
+        function base64ToUint8(b64) {
+          const bin = atob(b64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return arr;
+        }
+
+        function uint8ToBase64(bytes) {
+          let out = '';
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          return btoa(out);
+        }
+
+        async function deriveBitsBase64(password, saltB64) {
+          const enc = new TextEncoder();
+          const key = await crypto.subtle.importKey(
+            'raw',
+            enc.encode(password.trim()),
+            'PBKDF2',
+            false,
+            ['deriveBits']
+          );
+          const bits = await crypto.subtle.deriveBits(
+            {
+              name: 'PBKDF2',
+              salt: base64ToUint8(saltB64),
+              iterations: PBKDF2_ITERATIONS,
+              hash: 'SHA-256',
+            },
+            key,
+            256
+          );
+          return uint8ToBase64(new Uint8Array(bits));
+        }
+
+        async function deriveAesKey(password, saltB64) {
+          const enc = new TextEncoder();
+          const key = await crypto.subtle.importKey(
+            'raw',
+            enc.encode(password.trim()),
+            'PBKDF2',
+            false,
+            ['deriveKey']
+          );
+          return crypto.subtle.deriveKey(
+            {
+              name: 'PBKDF2',
+              salt: base64ToUint8(saltB64),
+              iterations: PBKDF2_ITERATIONS,
+              hash: 'SHA-256',
+            },
+            key,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['decrypt']
+          );
+        }
+
+        async function decryptPayload(key, payload) {
+          const plain = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: base64ToUint8(payload.iv) },
+            key,
+            base64ToUint8(payload.cipher)
+          );
+          return new Uint8Array(plain);
+        }
+
+        async function tryFetchJson(url) {
+          try {
+            const resp = await fetch(url, { cache: 'no-store' });
+            if (!resp.ok) return null;
+            const ct = resp.headers.get('content-type') || '';
+            if (!ct.includes('application/json')) return null;
+            return await resp.json();
+          } catch {
+            return null;
+          }
+        }
+
+        function showError(msg) {
+          authError.textContent = msg;
+          authError.classList.remove('hidden');
+        }
+
+        function renderGrid() {
+          const filtered = currentItems.filter(
+            (item) => currentFilter === 'all' || item.kind === currentFilter
+          );
+          mediaGrid.innerHTML = '';
+          if (filtered.length === 0) {
+            emptyState.classList.remove('hidden');
+            return;
+          }
+          emptyState.classList.add('hidden');
+
+          filtered.forEach((item) => {
+            const card = document.createElement('article');
+            card.className = 'card';
+
+            const thumb = document.createElement('div');
+            thumb.className = 'thumb';
+            thumb.onclick = () => openLightbox(item);
+
+            if (item.kind === 'video' && item.thumbnailUrl === item.mediaUrl) {
+              const video = document.createElement('video');
+              video.src = item.mediaUrl;
+              video.muted = true;
+              video.playsInline = true;
+              video.preload = 'metadata';
+              thumb.appendChild(video);
+            } else {
+              const img = document.createElement('img');
+              img.src = item.thumbnailUrl || item.mediaUrl;
+              img.alt = item.title;
+              img.referrerPolicy = 'no-referrer';
+              thumb.appendChild(img);
+            }
+
+            const title = document.createElement('h3');
+            title.className = 'card-title';
+            title.textContent = item.title;
+
+            const meta = document.createElement('div');
+            meta.className = 'card-meta';
+            meta.textContent =
+              (item.kind === 'video' ? '동영상' : '사진') +
+              ' · ' +
+              (item.capturedAt || 'Archive');
+
+            card.appendChild(thumb);
+            card.appendChild(title);
+            card.appendChild(meta);
+            mediaGrid.appendChild(card);
+          });
+        }
+
+        function openLightbox(item) {
+          lbTitle.textContent = item.title;
+          lbMeta.textContent = item.kind === 'video' ? '동영상' : '사진';
+          lbStage.innerHTML = '';
+          if (item.kind === 'video') {
+            const v = document.createElement('video');
+            v.src = item.mediaUrl;
+            v.controls = true;
+            v.autoplay = true;
+            v.playsInline = true;
+            lbStage.appendChild(v);
+          } else {
+            const img = document.createElement('img');
+            img.src = item.mediaUrl;
+            img.alt = item.title;
+            lbStage.appendChild(img);
+          }
+          lightbox.classList.remove('hidden');
+        }
+
+        lbClose.onclick = () => {
+          lbStage.innerHTML = '';
+          lightbox.classList.add('hidden');
+        };
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+            lbClose.click();
+          }
+        });
+
+        document.querySelectorAll('.tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentFilter = tab.getAttribute('data-filter') || 'all';
+            renderGrid();
+          });
+        });
+
+        lockBtn.onclick = () => {
+          galleryView.classList.add('hidden');
+          lockBtn.classList.add('hidden');
+          lockScreen.classList.remove('hidden');
+          passInput.value = '';
+          authError.classList.add('hidden');
+        };
+
+        async function loadManifestMedia(cfg) {
+          const items = [];
+          const manifest = await tryFetchJson('./media-manifest.json');
+          if (Array.isArray(manifest)) {
+            manifest.forEach((m) => {
+              items.push({
+                kind: m.kind,
+                title: m.fileName.replace(/\.[^/.]+$/, ''),
+                mediaUrl: m.url,
+                thumbnailUrl: m.url,
+                capturedAt: 'GitHub Pages',
+              });
+            });
+          }
+          if (cfg && cfg.githubRepo && cfg.githubRepo.owner && cfg.githubRepo.repo) {
+            const r = cfg.githubRepo;
+            const url =
+              'https://api.github.com/repos/' +
+              encodeURIComponent(r.owner) +
+              '/' +
+              encodeURIComponent(r.repo) +
+              '/contents/' +
+              (r.path || '').replace(/^\/+|\/+$/g, '') +
+              '?ref=' +
+              encodeURIComponent(r.branch || 'main');
+            const list = await tryFetchJson(url);
+            if (Array.isArray(list)) {
+              list.forEach((entry) => {
+                if (entry.type !== 'file' || !entry.download_url) return;
+                const lower = entry.name.toLowerCase();
+                const isVid = /\.(mp4|webm|mov|m4v|ogv)$/.test(lower);
+                const isImg = /\.(jpg|jpeg|png|webp|gif|avif)$/.test(lower);
+                if (!isVid && !isImg) return;
+                items.push({
+                  kind: isVid ? 'video' : 'image',
+                  title: entry.name.replace(/\.[^/.]+$/, ''),
+                  mediaUrl: entry.download_url,
+                  thumbnailUrl: entry.download_url,
+                  capturedAt: r.branch || 'main',
+                });
+              });
+            }
+          }
+          return items;
+        }
+
+        async function unlockVault(passcode) {
+          let manifest = null;
+          for (const slot of vaultBundle.viewerSlots || []) {
+            try {
+              const key = await deriveAesKey(passcode, slot.salt);
+              const bytes = await decryptPayload(key, slot.encryptedManifest);
+              manifest = JSON.parse(new TextDecoder().decode(bytes));
+              break;
+            } catch {
+              // continue
+            }
+          }
+          if (!manifest) return false;
+
+          const decrypted = [];
+          for (const entry of vaultBundle.items || []) {
+            const keyB64 = manifest.itemKeys && manifest.itemKeys[entry.id];
+            if (!keyB64) continue;
+            const itemKey = await crypto.subtle.importKey(
+              'raw',
+              base64ToUint8(keyB64),
+              { name: 'AES-GCM', length: 256 },
+              false,
+              ['decrypt']
+            );
+            const metaBytes = await decryptPayload(itemKey, entry.encryptedMeta);
+            const meta = JSON.parse(new TextDecoder().decode(metaBytes));
+            const mediaBytes = await decryptPayload(itemKey, entry.encryptedMedia);
+            const mediaUrl = URL.createObjectURL(
+              new Blob([mediaBytes], { type: entry.mimeType })
+            );
+            let thumbUrl = mediaUrl;
+            if (entry.encryptedThumbnail) {
+              const tBytes = await decryptPayload(itemKey, entry.encryptedThumbnail);
+              thumbUrl = URL.createObjectURL(
+                new Blob([tBytes], { type: entry.thumbnailMimeType || 'image/jpeg' })
+              );
+            }
+            decrypted.push({
+              kind: entry.kind,
+              title: meta.title,
+              capturedAt: meta.capturedAt,
+              mediaUrl: mediaUrl,
+              thumbnailUrl: thumbUrl,
+            });
+          }
+
+          document.getElementById('unlockedTitle').textContent =
+            manifest.galleryTitle || '프라이빗 아카이브';
+          document.getElementById('unlockedSubtitle').textContent =
+            manifest.gallerySubtitle || '';
+          currentItems = decrypted;
+          renderGrid();
+          lockScreen.classList.add('hidden');
+          galleryView.classList.remove('hidden');
+          lockBtn.classList.remove('hidden');
+          return true;
+        }
+
+        authForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          authError.classList.add('hidden');
+          const code = passInput.value;
+          if (!code.trim()) return;
+
+          if (vaultBundle) {
+            const ok = await unlockVault(code);
+            if (!ok) showError('올바르지 않거나 철회된 접근 코드입니다.');
+            return;
+          }
+
+          if (galleryConfig) {
+            const hash = await deriveBitsBase64(code, galleryConfig.salt);
+            if (hash !== galleryConfig.passwordHash) {
+              showError('비밀번호가 올바르지 않습니다.');
+              return;
+            }
+            document.getElementById('unlockedTitle').textContent =
+              galleryConfig.galleryTitle || '프라이빗 아카이브';
+            document.getElementById('unlockedSubtitle').textContent =
+              galleryConfig.gallerySubtitle || '';
+            currentItems = await loadManifestMedia(galleryConfig);
+            renderGrid();
+            lockScreen.classList.add('hidden');
+            galleryView.classList.remove('hidden');
+            lockBtn.classList.remove('hidden');
+            return;
+          }
+
+          showError('설정 파일(gallery-config.json 또는 vault.json)이 아직 배치되지 않았습니다.');
+        });
+
+        async function init() {
+          vaultBundle = await tryFetchJson('./vault.json');
+          galleryConfig = await tryFetchJson('./gallery-config.json');
+
+          if (galleryConfig) {
+            document.getElementById('galleryTitle').textContent =
+              galleryConfig.galleryTitle || '접근 권한 확인';
+          }
+
+          const hash = window.location.hash || '';
+          const match = hash.match(/invite=([^&]+)/);
+          if (match && vaultBundle) {
+            const code = decodeURIComponent(match[1]);
+            passInput.value = code;
+            await unlockVault(code);
+          }
+        }
+
+        void init();
+      })();
+    </script>
+  </body>
+</html>
