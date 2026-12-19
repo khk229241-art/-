@@ -14,7 +14,7 @@ const STORE_SETTINGS = 'settings';
 const SETTINGS_KEY = 'vault_settings';
 const SEEDED_FLAG_KEY = 'vellum_archive_seeded_v1';
 
-export const HERO_IMAGE_PATH = '/src/assets/images/hero_private_gallery_1797690358808.jpg';
+export const HERO_IMAGE_PATH = './src/assets/images/hero_private_gallery_1797690358808.jpg';
 
 const SAMPLE_ITEMS: MediaItemRecord[] = [
   {
@@ -29,7 +29,7 @@ const SAMPLE_ITEMS: MediaItemRecord[] = [
     width: 1200,
     height: 900,
     allowedViewerIds: [],
-    sampleAssetPath: '/src/assets/images/sample_coastal_film_1797690358333.jpg',
+    sampleAssetPath: './src/assets/images/sample_coastal_film_1797690358333.jpg',
     createdAt: 1794000001000,
   },
   {
@@ -44,7 +44,7 @@ const SAMPLE_ITEMS: MediaItemRecord[] = [
     width: 900,
     height: 1200,
     allowedViewerIds: [],
-    sampleAssetPath: '/src/assets/images/sample_lantern_alley_1797690358023.jpg',
+    sampleAssetPath: './src/assets/images/sample_lantern_alley_1797690358023.jpg',
     createdAt: 1794000002000,
   },
   {
@@ -59,7 +59,7 @@ const SAMPLE_ITEMS: MediaItemRecord[] = [
     width: 1200,
     height: 900,
     allowedViewerIds: [],
-    sampleAssetPath: '/src/assets/images/sample_courtyard_shadow_1797690359599.jpg',
+    sampleAssetPath: './src/assets/images/sample_courtyard_shadow_1797690359599.jpg',
     createdAt: 1794000003000,
   },
 ];

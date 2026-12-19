@@ -277,7 +277,7 @@ export const GitHubDeploySection: React.FC<GitHubDeploySectionProps> = ({
                 03.
               </span>
               <span>
-                저장소 <strong>Settings &rarr; Pages &rarr; Source: GitHub Actions</strong>를 켜면 배포된 웹사이트 첫 화면에 비밀번호 입력 인증 단계가 적용됩니다.
+                저장소 <strong>Settings &rarr; Pages &rarr; Source: GitHub Actions</strong>를 설정한 뒤, <strong>Releases &rarr; Draft a new release</strong>에서 새 릴리스를 발행하면 자동 빌드 및 배포가 완료됩니다.
               </span>
             </li>
           </ol>

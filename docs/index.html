@@ -416,7 +416,7 @@
 
         function uint8ToBase64(bytes) {
           let out = '';
-          const chunk = 0x8000;
+          const chunk = 0x4000;
           for (let i = 0; i < bytes.length; i += chunk) {
             out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
           }
