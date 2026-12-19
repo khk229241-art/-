@@ -1,0 +1,8 @@
+{
+  "name": "Vellum Archive",
+  "description": "Private encrypted photo and video gallery designed for GitHub Pages deployment with invite-only viewer passes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
